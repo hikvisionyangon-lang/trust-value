@@ -12,6 +12,8 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       ? "This account is paused. Please contact the Trust &amp; Value team if you need help."
     : error === "server"
       ? "We couldn't log you in right now. Please try again later."
+      : error === "configuration"
+        ? "The login service is missing its authentication configuration. Please contact the store administrator."
       : error === "database"
         ? "We couldn't connect to the account database. Check the PostgreSQL credentials in the app's DATABASE_URL configuration."
         : null;
