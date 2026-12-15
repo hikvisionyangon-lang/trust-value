@@ -22,16 +22,22 @@ function getPool(): Pool {
     );
   }
 
-  // Neon requires SSL/TLS. pg's `ssl: true` enables TLS with valid CA certs.
-  // rejectUnauthorized: false is a common fallback but `true` works with Neon's
-  // Let's Encrypt / DigiCert-issued certificates.
+  // Neon requires TLS and terminates connections that sit idle too long.
+  // `ssl: true` makes `pg` verify Neon's publicly trusted certificate.
   const sslConfig = isNeonUrl(databaseUrl) ? true : undefined;
 
-  // On Vercel serverless, cap concurrent connections per function so cold starts
-  // don't exhaust Neon connections.
+  // Cap concurrent connections per serverless function so cold starts don't
+  // exhaust the Neon pooler; reuse one pooled connection per warm function.
   const max = process.env.VERCEL === "1" ? 5 : undefined;
 
-  globalDatabase.trustValuePool = new Pool({ connectionString: databaseUrl, ssl: sslConfig, max });
+  globalDatabase.trustValuePool = new Pool({
+    connectionString: databaseUrl,
+    ssl: sslConfig,
+    max,
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    application_name: "trust-value",
+  });
   return globalDatabase.trustValuePool;
 }
 

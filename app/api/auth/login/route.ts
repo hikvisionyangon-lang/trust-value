@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     const errorMessage = error instanceof Error ? error.message : "";
     const databaseFailure = (typeof code === "string" && (/^[0-9A-Z]{5}$/.test(code) || code.startsWith("ECONN"))) || errorMessage.includes("DATABASE_URL");
     const authConfigurationFailure = errorMessage.includes("AUTH_SECRET");
-    console.error("Login failed:", databaseFailure ? `database error ${code || "configuration missing"}` : authConfigurationFailure ? "AUTH_SECRET is not configured." : error);
+    console.error("Login failed:", databaseFailure ? `database error ${code || "configuration missing"}` : authConfigurationFailure ? "AUTH_SECRET is not configured." : "unexpected error");
     if (databaseFailure) {
       return NextResponse.redirect(new URL("/login?error=database", request.url), 303);
     }

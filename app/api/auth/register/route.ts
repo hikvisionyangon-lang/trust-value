@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     const authConfigurationFailure = errorMessage.includes("AUTH_SECRET");
     console.error(
       "Registration failed:",
-      databaseFailure ? `database error ${code || "configuration missing"}` : authConfigurationFailure ? "AUTH_SECRET is not configured." : error,
+      databaseFailure ? `database error ${code || "configuration missing"}` : authConfigurationFailure ? "AUTH_SECRET is not configured." : "unexpected error",
     );
     if (databaseFailure) {
       return NextResponse.redirect(new URL("/register?error=database", request.url), 303);
