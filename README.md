@@ -74,3 +74,24 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+### Vercel + Neon Database Setup (Required)
+
+1. **Create a Neon project** at https://console.neon.tech
+2. **Copy the pooled PostgreSQL connection string** (keep `sslmode=require` in the URL)
+3. **Add it to Vercel**:
+   - Open your Vercel project → **Settings → Environment Variables**
+   - Add `DATABASE_URL` = your Neon pooled connection string
+   - Add `AUTH_SECRET` = a long random string (e.g., `openssl rand -base64 32`)
+   - Scope: **Production, Preview, Development** (or at least Production)
+   - **Redeploy** after adding variables
+4. **Run database setup against the Neon branch**:
+   - Locally: `cp .env.example .env`, edit `.env` with the same Neon URL, then `npm run db:setup`
+   - Or: use Neon's **SQL Editor** in the console to run `database/schema.sql`
+5. **Verify connection**: hit `https://your-app.vercel.app/api/health` — it should return `{"ok":true,"database":"connected"}`
+
+**Common mistakes to avoid:**
+- ❌ Using the **unpooled** connection string (use the **pooled** one — it has `-pooler` in the host or port 5432)
+- ❌ Forgetting `sslmode=require` in the URL — Neon requires TLS
+- ❌ Leaving `DATABASE_URL` set to `localhost` — it works locally but never on Vercel
+- ❌ Not redeploying after adding environment variables
