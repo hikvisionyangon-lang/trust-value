@@ -12,6 +12,8 @@ async function RegisterContent({ searchParams }: RegisterPageProps) {
       ? "An account with that email already exists. Try logging in."
       : error === "server"
         ? "We couldn't create your account right now. Please try again later."
+        : error === "configuration"
+          ? "Account creation is temporarily unavailable. Please contact the store administrator."
         : error === "database"
           ? "We couldn't connect to the account database. Check the PostgreSQL credentials in the app's DATABASE_URL configuration."
           : null;

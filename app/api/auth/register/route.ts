@@ -20,6 +20,11 @@ export async function POST(request: Request) {
     return NextResponse.redirect(new URL("/register?error=invalid", request.url), 303);
   }
 
+  if (!process.env.AUTH_SECRET?.trim()) {
+    console.error("Registration unavailable: AUTH_SECRET is not configured.");
+    return NextResponse.redirect(new URL("/register?error=configuration", request.url), 303);
+  }
+
   try {
     const passwordHash = await bcrypt.hash(password, 12);
     const result = await db.query<{ id: string; name: string; email: string; role: "user" | "admin" }>(
@@ -33,13 +38,22 @@ export async function POST(request: Request) {
     return response;
   } catch (error: unknown) {
     const code = (error as { code?: string })?.code;
+    const errorMessage = error instanceof Error ? error.message : "";
     if (code === "23505") {
       return NextResponse.redirect(new URL("/register?error=exists", request.url), 303);
     }
-    const databaseFailure = typeof code === "string" && (/^[0-9A-Z]{5}$/.test(code) || code.startsWith("ECONN"));
-    console.error("Registration failed:", databaseFailure ? `database error ${code}` : error);
+    const databaseFailure = errorMessage.includes("DATABASE_URL") ||
+      (typeof code === "string" && (/^[0-9A-Z]{5}$/.test(code) || /^(ECONN|ENOTFOUND|ETIMEDOUT|EHOSTUNREACH|EAI_AGAIN)/.test(code)));
+    const authConfigurationFailure = errorMessage.includes("AUTH_SECRET");
+    console.error(
+      "Registration failed:",
+      databaseFailure ? `database error ${code || "configuration missing"}` : authConfigurationFailure ? "AUTH_SECRET is not configured." : error,
+    );
     if (databaseFailure) {
       return NextResponse.redirect(new URL("/register?error=database", request.url), 303);
+    }
+    if (authConfigurationFailure) {
+      return NextResponse.redirect(new URL("/register?error=configuration", request.url), 303);
     }
     return NextResponse.redirect(new URL("/register?error=server", request.url), 303);
   }
