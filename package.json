@@ -10,6 +10,7 @@
     "db:setup": "node --env-file=.env scripts/setup-db.mjs"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
