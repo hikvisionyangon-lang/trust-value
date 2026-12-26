@@ -12,6 +12,8 @@ npm run db:setup
 npm run dev
 ```
 
+Uploads are stored in the database so product images, profile photos, and chat attachments persist on serverless deployments. The upload migration is included in `database/schema.sql`; run `npm run db:setup` with `DATABASE_URL` set to the exact Neon branch used by the deployment, or run `database/migrations/20261226_file_uploads.sql` in that branch's SQL Editor. Uploads are limited to 4 MB to fit within the deployment request limit.
+
 The connection string in `.env` is private. Do not commit or paste it into chat. `DATABASE_URL` currently points to local PostgreSQL; replace it with your Neon URL before running `db:setup` against Neon.
 
 ## Run with Docker

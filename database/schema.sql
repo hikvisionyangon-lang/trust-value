@@ -7,6 +7,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_file TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique_idx ON users(username);
+CREATE TABLE IF NOT EXISTS file_uploads (filename TEXT PRIMARY KEY, category VARCHAR(20) NOT NULL CHECK (category IN ('product', 'chat', 'avatar')), content_type VARCHAR(120) NOT NULL, data BYTEA NOT NULL, owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS products (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), author_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT, title VARCHAR(180) NOT NULL, slug VARCHAR(220) NOT NULL UNIQUE, excerpt TEXT NOT NULL, specification TEXT NOT NULL DEFAULT '', price VARCHAR(40) NOT NULL, category VARCHAR(100) NOT NULL, image_url TEXT, feed_section VARCHAR(20) NOT NULL DEFAULT 'normal' CHECK (feed_section IN ('normal', 'hot', 'latest', 'trending')), stock INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
 ALTER TABLE products ADD COLUMN IF NOT EXISTS specification TEXT NOT NULL DEFAULT '';
 ALTER TABLE products ADD COLUMN IF NOT EXISTS feed_section VARCHAR(20) NOT NULL DEFAULT 'normal';

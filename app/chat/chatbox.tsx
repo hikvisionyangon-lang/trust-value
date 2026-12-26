@@ -120,7 +120,7 @@ function ChatComposer({ content, setContent, attachments, removeAttachment, uplo
       <textarea aria-label="Message" value={content} onChange={(event) => setContent(event.target.value)} onPaste={paste} maxLength={2000} placeholder={uploading ? "Uploading attachment…" : placeholder} />
       <button className="messenger-send-button" aria-label="Send message" disabled={sending || uploading || (!content.trim() && attachments.length === 0)}><Send size={18} /></button>
     </div>
-    <p className="messenger-caption">Attach up to five files, 10 MB each. You can also paste an image from your clipboard.</p>
+    <p className="messenger-caption">Attach up to five files, 4 MB each. You can also paste an image from your clipboard.</p>
   </form>;
 }
 

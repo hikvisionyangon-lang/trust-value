@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getActiveRequestSession } from "@/lib/auth";
+import { getUpload } from "@/lib/upload-storage";
 
 const contentTypes: Record<string, string> = {
   jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", pdf: "application/pdf",
@@ -25,6 +26,19 @@ export async function GET(request: NextRequest, context: { params: Promise<{ fil
   );
   if (!permission.rowCount) return new NextResponse(null, { status: 404 });
   try {
+    const stored = await getUpload(filename, "chat");
+    if (stored) {
+      const extension = match[2];
+      const image = ["jpg", "png", "webp", "gif"].includes(extension);
+      return new NextResponse(new Uint8Array(stored.data), {
+        headers: {
+          "Content-Type": stored.contentType,
+          "Content-Disposition": `${image ? "inline" : "attachment"}; filename="${filename}"`,
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
     const data = await readFile(join(process.cwd(), "data", "uploads", "chat", filename));
     const extension = match[2];
     const image = ["jpg", "png", "webp", "gif"].includes(extension);
